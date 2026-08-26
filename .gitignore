@@ -1,2 +1,12 @@
 # Local Pi runtime state
 .atl/
+
+# Databases
+*.db
+app.db
+
+# Binaries and build
+/bin/
+/dist/
+*.exe
+
