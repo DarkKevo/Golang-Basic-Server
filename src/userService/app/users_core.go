@@ -2,6 +2,7 @@ package users_core
 
 import (
 	"context"
+	"darkkevo-crud/src/shared/bcrypt"
 	shared_errors "darkkevo-crud/src/shared/errors"
 	entities_user "darkkevo-crud/src/userService/entities"
 	drivens_port_users "darkkevo-crud/src/userService/ports/drivens"
@@ -25,6 +26,14 @@ func (u *UsersCore) CrearUsuario(ctx context.Context, user entities_user.User) (
 	if sameMail.ID != 0 {
 		return entities_user.User{}, shared_errors.ErrEmailAlreadyExists
 	}
+
+	hashedPassword, err := bcrypt.HashPassword(user.Clave)
+	if err != nil {
+		return entities_user.User{}, err
+	}
+
+	user.Clave = hashedPassword
+
 	createdUser, err := u.repo.Save(ctx, user)
 	if err != nil {
 		return entities_user.User{}, err
@@ -88,6 +97,15 @@ func (u *UsersCore) ActualizarUsuario(ctx context.Context, user entities_user.Us
 	if sameMail.ID != 0 && sameMail.ID != id {
 		return entities_user.User{}, shared_errors.ErrEmailAlreadyExists
 	}
+
+	if user.Clave != "" {
+		hashed, err := bcrypt.HashPassword(user.Clave)
+		if err != nil {
+			return entities_user.User{}, err
+		}
+		user.Clave = hashed
+	}
+
 	updatedUser, err := u.repo.Update(ctx, user, id)
 	if err != nil {
 		return entities_user.User{}, err
